@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Telegram Mini App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; min-height: 100vh; padding: 20px;
+        }
+
+        .container {
+            max-width: 600px; margin: 0 auto; background: rgba(255, 255, 255, 0.1);
+            padding: 25px; border-radius: 20px; backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 { text-align: center; margin-bottom: 20px; font-size: 28px; }
+
+        .btn {
+            padding: 15px 25px; margin: 10px 0; border: none; border-radius: 12px;
+            background: #4CAF50; color: white; cursor: pointer; font-size: 16px;
+            font-weight: 600; transition: all 0.3s; width: 100%; display: block;
+        }
+
+        .btn:hover { background: #45a049; transform: translateY(-2px); }
+        .btn.blue { background: #2196F3; }
+        .btn.blue:hover { background: #1976D2; }
+        .btn.orange { background: #FF9800; }
+        .btn.orange:hover { background: #F57C00; }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.15); padding: 20px; border-radius: 15px;
+            margin: 20px 0; border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .result {
+            background: rgba(255, 255, 255, 0.1); padding: 15px; border-radius: 10px;
+            margin-top: 20px; border-left: 4px solid #4CAF50;
+        }
+
+        .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+        .stat-item { background: rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 8px; text-align: center; }
+        .user-avatar { width: 80px; height: 80px; border-radius: 50%; margin: 10px auto;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4); display: flex;
+            align-items: center; justify-content: center; font-size: 32px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="user-avatar">👤</div>
+        <h1>Telegram Mini App</h1>
+        <p style="text-align: center; margin-bottom: 20px; opacity: 0.9;">
+            Добро пожаловать в интерактивное приложение!
+        </p>
+
+        <div class="user-info">
+            <h3>👤 Информация о пользователе:</h3>
+            <div id="user-data">Нажмите "Загрузить данные"</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item"><strong>📱 Платформа</strong><div id="platform">-</div></div>
+            <div class="stat-item"><strong>🌐 Версия</strong><div id="version">-</div></div>
+        </div>
+
+        <button class="btn" onclick="initApp()">🔄 Загрузить данные</button>
+        <button class="btn blue" onclick="showNotification()">🔔 Тест уведомления</button>
+        <button class="btn orange" onclick="sendDataToBot()">📨 Отправить данные</button>
+        <button class="btn" style="background: #ff4757;" onclick="closeApp()">❌ Закрыть</button>
+
+        <div class="result" id="result">Готов к работе! 🚀</div>
+    </div>
+
+    <script>
+        function initApp() {
+            const user = window.Telegram.WebApp.initDataUnsafe?.user;
+            if (!user) { showResult('❌ Данные пользователя не доступны'); return; }
+
+            document.getElementById('user-data').innerHTML = `
+                <p><strong>ID:</strong> ${user.id}</p>
+                <p><strong>Имя:</strong> ${user.first_name}</p>
+                <p><strong>Username:</strong> @${user.username || 'не указан'}</p>
+                <p><strong>Язык:</strong> ${user.language_code || 'не указан'}</p>
+            `;
+
+            document.getElementById('platform').textContent = window.Telegram.WebApp.platform;
+            document.getElementById('version').textContent = window.Telegram.WebApp.version;
+
+            showResult('✅ Данные успешно загружены!');
+            window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+        }
+
+        function showNotification() {
+            showResult('🔔 Тестовое уведомление!');
+            window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
+        }
+
+        function sendDataToBot() {
+            const user = window.Telegram.WebApp.initDataUnsafe?.user;
+            if (user) {
+                try {
+                    window.Telegram.WebApp.sendData(JSON.stringify({
+                        action: 'data_from_app', user_id: user.id, username: user.username,
+                        message: 'Привет от мини-приложения!', time: new Date().toLocaleString('ru-RU')
+                    }));
+                    showResult('📨 Данные отправлены боту!');
+                    window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+                } catch (e) { showResult('❌ Ошибка отправки'); }
+            }
+        }
+
+        function closeApp() { window.Telegram.WebApp.close(); }
+        function showResult(message) { document.getElementById('result').innerHTML = message; }
+
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+        document.getElementById('platform').textContent = window.Telegram.WebApp.platform;
+        document.getElementById('version').textContent = window.Telegram.WebApp.version;
+    </script>
+</body>
+</html>
